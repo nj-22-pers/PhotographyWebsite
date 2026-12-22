@@ -1,6 +1,4 @@
-export const token = process.env.SANITY_API_READ_TOKEN ?? "";
+import "server-only";
 
-// Prevent crashes during client bundling or typegen
-if (typeof window === "undefined" && !token) {
-  console.warn("Warning: SANITY_API_READ_TOKEN is missing. Server-side Sanity reads may not work.");
-}
+// Used for preview secret validation and draft reads only.
+export const token = process.env.SANITY_API_READ_TOKEN;

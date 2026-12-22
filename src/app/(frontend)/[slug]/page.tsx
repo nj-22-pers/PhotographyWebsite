@@ -8,26 +8,21 @@ export default async function CategoryPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  try {
-    const resolvedParams = await params;
-    const { data: galleryData } = await sanityFetch({
-      query: PHOTO_QUERY,
-      params: resolvedParams,
-    });
+  const resolvedParams = await params;
+  const { data: galleryData } = await sanityFetch({
+    query: PHOTO_QUERY,
+    params: resolvedParams,
+  }).catch(() => notFound());
 
-    if (!galleryData) {
-      notFound();
-    }
-
-    return (
-      <div className="bg-black text-white">
-        <div className="px-4 pt-32 pb-16 md:px-8">
-          <PhotoGallery galleryData={galleryData} />
-        </div>
-      </div>
-    );
-  } catch (error) {
-    console.error("Error loading gallery data:", error);
+  if (!galleryData) {
     notFound();
   }
+
+  return (
+    <div className="bg-black text-white">
+      <div className="px-4 pt-32 pb-16 md:px-8">
+        <PhotoGallery galleryData={galleryData} />
+      </div>
+    </div>
+  );
 }

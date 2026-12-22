@@ -7,6 +7,10 @@ import { defineEnableDraftMode } from "next-sanity/draft-mode";
 import { client } from "@/sanity/lib/client";
 import { token } from "@/sanity/lib/token";
 
-export const { GET } = defineEnableDraftMode({
+const { GET: enable } = defineEnableDraftMode({
   client: client.withConfig({ token }),
 });
+
+export function GET(request: Request) {
+  return token ? enable(request) : new Response(null, { status: 503 });
+}

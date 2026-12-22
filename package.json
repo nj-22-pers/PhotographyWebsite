@@ -4,30 +4,33 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint",
-    "typegen": "sanity schema extract --path=./src/sanity/extract.json && sanity typegen generate"
+    "lint": "eslint src scripts next.config.ts sanity*.ts *.mjs",
+    "typegen": "sanity schema extract --path=./src/sanity/extract.json && sanity typegen generate",
+    "contacts:migrate": "node scripts/migrate-contacts.mjs",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@sanity/client": "7.28.0",
     "@sanity/image-url": "^1.1.0",
-    "@sanity/vision": "^3.98.1",
+    "@sanity/vision": "5.31.2",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
-    "next": "15.3.8",
-    "next-sanity": "^9.12.0",
+    "next": "16.5.3",
+    "next-sanity": "11.6.13",
     "photoswipe": "^5.4.4",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "react-photoswipe-gallery": "^3.1.1",
-    "resend": "^6.5.2",
-    "sanity": "^3.98.1",
+    "resend": "6.50.0",
+    "sanity": "5.31.2",
     "sanity-image": "^1.0.0",
-    "sanity-plugin-image-asset-picker": "^1.0.1",
-    "styled-components": "^6.1.19"
+    "sanity-plugin-image-asset-picker": "2.0.0",
+    "server-only": "0.0.1",
+    "styled-components": "6.7.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "^20",
@@ -35,7 +38,7 @@
     "@types/react-dom": "^19",
     "dotenv": "^17.2.3",
     "eslint": "^9",
-    "eslint-config-next": "15.3.5",
+    "eslint-config-next": "16.5.3",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^4",
@@ -45,5 +48,21 @@
     "plugins": [
       "prettier-plugin-tailwindcss"
     ]
+  },
+  "overrides": {
+    "postcss@8.5.23": "8.5.35",
+    "tar@7": "8.1.12",
+    "adm-zip@0.5": "0.6.1",
+    "js-yaml@3": "3.15.3",
+    "brace-expansion@1": "1.1.22",
+    "@sanity/uuid@3": "3.0.3",
+    "uuid@10": "11.1.1",
+    "prismjs@1": "1.30.0",
+    "postcss-selector-parser@6": "6.1.6",
+    "minimatch@10": "11.0.20",
+    "css-what@6": "8.1.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

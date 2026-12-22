@@ -34,7 +34,7 @@ export default function SocialLinks({
         </svg>
       </a>
       <a
-        href="http://www.youtube.com/@noahjudelsonphotography"
+        href="https://www.youtube.com/@noahjudelsonphotography"
         target="_blank"
         rel="noopener noreferrer"
         className={linkClassName}
