@@ -1,13 +1,13 @@
 "use client";
 
-import { PHOTO_QUERYResult } from "@/sanity/types";
+import { PHOTO_QUERY_RESULT } from "@/sanity/types";
 import "photoswipe/dist/photoswipe.css";
 import { Gallery, Item } from "react-photoswipe-gallery";
 import { EmptyContent, PageNotSetup } from "./MissingPage";
 import Image from "./ImageWrapper";
 
 interface PhotoGalleryProps {
-  galleryData: PHOTO_QUERYResult;
+  galleryData: PHOTO_QUERY_RESULT;
   columnWidth?: number;
 }
 

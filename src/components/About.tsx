@@ -1,10 +1,13 @@
 import { components } from "@/sanity/portableTextComponents";
 import { PortableText } from "next-sanity";
-import { ABOUT_QUERYResult } from "@/sanity/types";
+import { ABOUT_QUERY_RESULT } from "@/sanity/types";
 import Image from "./ImageWrapper";
 
-export function About(props: NonNullable<ABOUT_QUERYResult>) {
+export function About(props: NonNullable<ABOUT_QUERY_RESULT>) {
   const { title, body, image } = props;
+
+  const { x, y } = image?.hotspot ?? {};
+  const { left, right, top, bottom } = image?.crop ?? {};
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -12,13 +15,17 @@ export function About(props: NonNullable<ABOUT_QUERYResult>) {
         {/* Large portrait image */}
         {image?.id && image?.preview && (
           <div className="order-2 flex w-full justify-center lg:order-1 lg:col-span-7 lg:justify-self-center">
-            <div className="relative mx-auto w-full max-w-4xl aspect-[4/3] overflow-hidden rounded-2xl shadow-2xl">
+            <div className="relative mx-auto aspect-[4/3] w-full max-w-4xl overflow-hidden rounded-2xl shadow-2xl">
               <Image
                 id={image.id}
                 alt={image.alt ? `${image.alt}` : "Professional Photographer"}
                 preview={image.preview}
-                hotspot={image.hotspot ?? undefined}
-                crop={image.crop ?? undefined}
+                hotspot={x != null && y != null ? { x, y } : undefined}
+                crop={
+                  left != null && right != null && top != null && bottom != null
+                    ? { left, right, top, bottom }
+                    : undefined
+                }
                 mode="cover"
                 className="h-full w-full object-cover object-center"
                 width={2000}

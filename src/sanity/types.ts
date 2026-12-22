@@ -12,7 +12,28 @@
  * ---------------------------------------------------------------------------------
  */
 
-// Source: schema.json
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
+// Source: src/sanity/extract.json
+export type ContactMessage = {
+  _id: string;
+  _type: "contactMessage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  email?: string;
+  message?: string;
+  createdAt?: string;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
 export type Category = {
   _id: string;
   _type: "category";
@@ -22,13 +43,10 @@ export type Category = {
   title?: string;
   slug?: Slug;
   description?: string;
+  showOnHomepage?: boolean;
+  homepageOrder?: number;
   coverPhoto?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -36,12 +54,7 @@ export type Category = {
     _type: "image";
   };
   photos?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -50,6 +63,28 @@ export type Category = {
     _key: string;
   }>;
   columnWidth?: number;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type About = {
@@ -78,12 +113,7 @@ export type About = {
     _key: string;
   }>;
   image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -118,20 +148,16 @@ export type SanityImageDimensions = {
   aspectRatio?: number;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  thumbHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -154,6 +180,13 @@ export type SanityFileAsset = {
   path?: string;
   url?: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -179,17 +212,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Geopoint = {
   _type: "geopoint";
   lat?: number;
@@ -197,38 +219,27 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | ContactMessage
+  | SanityImageAssetReference
   | Category
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Slug
   | About
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
-  | SanityImageHotspot
-  | SanityImageCrop
-  | SanityFileAsset
-  | SanityImageAsset
   | SanityImageMetadata
-  | Geopoint
-  | Slug
-  | SanityAssetSourceData;
-export declare const internalGroqTypeReferenceTo: unique symbol;
-// Source: ./src/sanity/lib/queries.ts
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: CATEGORY_QUERY
-// Query: *[  _type == "category"  && defined(slug.current)]|order(title asc)[0...3]{  _id, title, slug, description, "photo": coverPhoto{    "id": asset->_id,   "url": asset->url,   alt,   "preview": asset->metadata.lqip,  }  }
-export type CATEGORY_QUERYResult = Array<{
+// Query: *[  _type == "category"  && defined(slug.current)  && coalesce(showOnHomepage, true)]|order(coalesce(homepageOrder, 9999) asc, title asc)[0...6]{  _id, title, slug, description, "photo": coverPhoto{    "id": asset->_id,   "url": asset->url,   alt,  "preview": asset->metadata.lqip,  }  }
+export type CATEGORY_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
   slug: Slug | null;
@@ -240,9 +251,27 @@ export type CATEGORY_QUERYResult = Array<{
     preview: string | null;
   } | null;
 }>;
+
+// Source: src/sanity/lib/queries.ts
+// Variable: ALL_CATEGORY_QUERY
+// Query: *[  _type == "category"  && defined(slug.current)]|order(title asc){  _id,  title,  description,  slug,  "photo": coverPhoto{    "id": asset->_id,    "url": asset->url,    alt,    "preview": asset->metadata.lqip,  }}
+export type ALL_CATEGORY_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  description: string | null;
+  slug: Slug | null;
+  photo: {
+    id: string | null;
+    url: string | null;
+    alt: string | null;
+    preview: string | null;
+  } | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: PHOTO_QUERY
 // Query: *[_type == "category" &&slug.current == $slug ][0]{  "category": {_id, title, columnWidth},  "photos": photos[]{   "id": asset->_id,   "url": asset->url,   alt,   "dimensions": asset->metadata.dimensions{    aspectRatio,    height,    width   },   "preview": asset->metadata.lqip,  } }
-export type PHOTO_QUERYResult = {
+export type PHOTO_QUERY_RESULT = {
   category: {
     _id: string;
     title: string | null;
@@ -260,9 +289,11 @@ export type PHOTO_QUERYResult = {
     preview: string | null;
   }> | null;
 } | null;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: ABOUT_QUERY
 // Query: *[  _type == "about"][0]{  title,  body,  image{    "id": asset->_id,   "url": asset->url,   alt,   "preview": asset->metadata.lqip,   hotspot,   crop,  },}
-export type ABOUT_QUERYResult = {
+export type ABOUT_QUERY_RESULT = {
   title: string | null;
   body: Array<{
     children?: Array<{
@@ -287,18 +318,8 @@ export type ABOUT_QUERYResult = {
     url: string | null;
     alt: string | null;
     preview: string | null;
-    hotspot: {
-      width: number;
-      height: number;
-      x: number;
-      y: number;
-    } | null;
-    crop: {
-      bottom: number;
-      left: number;
-      right: number;
-      top: number;
-    } | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
   } | null;
 } | null;
 
@@ -306,8 +327,9 @@ export type ABOUT_QUERYResult = {
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[\n  _type == "category"\n  && defined(slug.current)\n]|order(title asc)[0...3]{\n  _id, title, slug, description, "photo": coverPhoto{\n    "id": asset->_id,\n   "url": asset->url,\n   alt,\n   "preview": asset->metadata.lqip,\n  }\n  }': CATEGORY_QUERYResult;
-    '*[\n_type == "category" &&\nslug.current == $slug\n ][0]{\n  "category": {_id, title, columnWidth},\n  "photos": photos[]{\n   "id": asset->_id,\n   "url": asset->url,\n   alt,\n   "dimensions": asset->metadata.dimensions{\n    aspectRatio,\n    height,\n    width\n   },\n   "preview": asset->metadata.lqip,\n  }\n }': PHOTO_QUERYResult;
-    '*[\n  _type == "about"\n][0]{\n  title,\n  body,\n  image{\n    "id": asset->_id,\n   "url": asset->url,\n   alt,\n   "preview": asset->metadata.lqip,\n   hotspot,\n   crop,\n  },\n}': ABOUT_QUERYResult;
+    '*[\n  _type == "category"\n  && defined(slug.current)\n  && coalesce(showOnHomepage, true)\n]|order(coalesce(homepageOrder, 9999) asc, title asc)[0...6]{\n  _id, title, slug, description, "photo": coverPhoto{\n    "id": asset->_id,\n   "url": asset->url,\n   alt,\n  "preview": asset->metadata.lqip,\n  }\n  }': CATEGORY_QUERY_RESULT;
+    '*[\n  _type == "category"\n  && defined(slug.current)\n]|order(title asc){\n  _id,\n  title,\n  description,\n  slug,\n  "photo": coverPhoto{\n    "id": asset->_id,\n    "url": asset->url,\n    alt,\n    "preview": asset->metadata.lqip,\n  }\n}': ALL_CATEGORY_QUERY_RESULT;
+    '*[\n_type == "category" &&\nslug.current == $slug\n ][0]{\n  "category": {_id, title, columnWidth},\n  "photos": photos[]{\n   "id": asset->_id,\n   "url": asset->url,\n   alt,\n   "dimensions": asset->metadata.dimensions{\n    aspectRatio,\n    height,\n    width\n   },\n   "preview": asset->metadata.lqip,\n  }\n }': PHOTO_QUERY_RESULT;
+    '*[\n  _type == "about"\n][0]{\n  title,\n  body,\n  image{\n    "id": asset->_id,\n   "url": asset->url,\n   alt,\n   "preview": asset->metadata.lqip,\n   hotspot,\n   crop,\n  },\n}': ABOUT_QUERY_RESULT;
   }
 }

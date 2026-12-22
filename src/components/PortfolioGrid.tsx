@@ -4,18 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import Image from "./ImageWrapper";
 
-type Category = {
-  _id: string;
-  title: string;
-  description?: string;
-  slug?: { current?: string };
-  photo?: {
-    id?: string;
-    url?: string;
-    alt?: string;
-    preview?: string;
-  };
-};
+import type { ALL_CATEGORY_QUERY_RESULT } from "@/sanity/types";
 
 type SortOption = "original" | "title-asc" | "title-desc";
 
@@ -25,12 +14,13 @@ const sortOptions: { label: string; value: SortOption }[] = [
   { label: "Title Z–A", value: "title-desc" },
 ];
 
-export default function PortfolioGrid({ categories }: { categories: Category[] }) {
+export default function PortfolioGrid({ categories }: { categories: ALL_CATEGORY_QUERY_RESULT }) {
   const [sort, setSort] = useState<SortOption>("original");
 
   const sortedCategories = useMemo(() => {
     const withIndex = categories.map((category, idx) => ({
       ...category,
+      title: category.title ?? "",
       __index: idx,
     }));
 
@@ -67,7 +57,7 @@ export default function PortfolioGrid({ categories }: { categories: Category[] }
               <Image
                 id={category.photo.id}
                 alt={category.photo.alt || `${category.title} cover photo`}
-                preview={category.photo.preview}
+                preview={category.photo.preview ?? undefined}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 width={2200}
               />
